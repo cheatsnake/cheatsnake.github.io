@@ -10,7 +10,7 @@ footer = false
 name = "Yurace"
 id = "yurace"
 bio = "Software developer"
-avatar = "img/avatar.png"
+avatar = "img/avatar.jpg"
 links = [
     { name = "GitHub", icon = "github", url = "https://github.com/cheatsnake" },
     { name = "Twitter", icon = "twitter", url = "https://twitter.com/yurace_" },
