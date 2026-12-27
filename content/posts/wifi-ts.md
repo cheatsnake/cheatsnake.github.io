@@ -20,7 +20,7 @@ type MACAddress = string;
 
 Each participant in the network — a phone, a computer, a sensor, a home router — has a MAC address so others can address frames to it. Modern phones and laptops, however, often use a randomized locally administered MAC per network (or even per connection) to avoid being tracked, so a MAC is no longer a reliable permanent identifier of a device.
 
-But for humans, working with these addresses is hard. Especially when you need to connect to a device that acts as the source of a network (a router, or a phone acting as an access point). That is why such devices also have an [SSID](<https://en.wikipedia.org/wiki/Service_set_(802.11_network)#Service_set_identifier>), and the MAC address of such a device is called a BSSID.
+But for humans, working with these addresses is hard. Especially when you need to connect to a device that acts as the source of a network (a router, or a phone acting as an [access point](#access-point-ap)). That is why such devices also have an [SSID](<https://en.wikipedia.org/wiki/Service_set_(802.11_network)#Service_set_identifier>), and the MAC address of such a device is called a BSSID.
 
 ```ts
 /** SSID (Service Set IDentifier) — the "name" of the network.
@@ -42,7 +42,7 @@ type Band = "2.4GHz" | "5GHz" | "6GHz";
 
 /** Channel — a slice of the band.
  *  2.4 GHz has 14 of them (13 in practice); 5 GHz has dozens.
- *  All devices in one network must be on the same channel to "hear" each other. */
+ *  All devices in one network must be on the same channel to hear each other. */
 type Channel = number;
 
 /** Channel width in megahertz. The wider it is, the higher the speed,
@@ -117,7 +117,7 @@ type QoSClass = "voice" | "video" | "best-effort" | "background";
 
 So, by filling in the fields of a frame with appropriate values, you get frames for various purposes.
 
-For example, a [beacon](https://en.wikipedia.org/wiki/Beacon_frame) frame, periodically broadcast by a device acting as an access point, may look like this:
+For example, a [beacon](https://en.wikipedia.org/wiki/Beacon_frame) frame, periodically broadcast by a device acting as an [access point](#access-point-ap), may look like this:
 
 ```ts
 const Beacon: Frame = {
@@ -168,7 +168,7 @@ interface AccessPoint {
   /** Hide/show the SSID (AP hidden mode). */
   setHiddenSSID(on: boolean): void;
 
-  /** Switch the channel — for example, if the current one is occupied by neighbors. */
+  /** Switch the channel — for example, if the current one is too busy. */
   switchChannel(channel: Channel, width: ChannelWidth): void;
 
   /** Accept a Probe Request and decide whether to answer.
@@ -224,7 +224,7 @@ interface Station {
   readonly mac: MACAddress;
 
   /** Listen to the air and collect a list of visible networks.
-   *  Two ways to do it: passive (wait for beacons) and active (Probe Requests). */
+   *  Two ways: passive (wait for beacons) and active (Probe Requests). */
   scan(): Promise<ScanResult[]>;
 
   /** Connect to a network: the whole chain
@@ -287,7 +287,7 @@ interface LinkStats {
 }
 ```
 
-## Peer-to-peer (P2P) mode (Wi-Fi Direct)
+## Peer-to-peer mode
 
 Besides the classic "access point → clients" model, there is a [peer-to-peer](https://en.wikipedia.org/wiki/Wireless_LAN#Peer-to-peer) mode where devices talk to each other directly, without an intermediate access point. This standard is called [Wi-Fi Direct](https://en.wikipedia.org/wiki/Wi-Fi_Direct) and is used, for example, for screen mirroring ([Miracast](https://en.wikipedia.org/wiki/Miracast)), fast file transfer, etc. In this case, one of the devices becomes a "virtual access point" — the **Group Owner** — and such a session is called a **Group**.
 
@@ -302,7 +302,7 @@ interface P2PDevice extends Station {
   becomeGroupOwner(): AccessPoint; // the device takes on the AP role
 
   /** Join someone else's group as a client. */
-  joinGroup(owner: AccessPoint, credentials: Credentials): Promise<AssociationResult>;
+  joinGroup(owner: AccessPoint, creds: Credentials): Promise<AssociationResult>;
 }
 ```
 
